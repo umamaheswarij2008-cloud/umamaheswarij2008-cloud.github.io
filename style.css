@@ -760,9 +760,12 @@ a {
 /* =========================================
    12. SCROLL REVEAL ANIMATIONS
    ========================================= */
+/* =========================================
+12. SCROLL REVEAL ANIMATIONS
+   ========================================= */
 .reveal {
-  opacity: 0;
-  transform: translateY(24px);
+  opacity: 1;
+  transform: translateY(0);
   transition: opacity 0.65s ease, transform 0.65s ease;
 }
 
@@ -770,7 +773,6 @@ a {
   opacity: 1;
   transform: translateY(0);
 }
-
 /* =========================================
    13. RESPONSIVE MEDIA QUERIES
    ========================================= */
