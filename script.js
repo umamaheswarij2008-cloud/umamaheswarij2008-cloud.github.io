@@ -65,34 +65,59 @@ document.addEventListener("DOMContentLoaded", () => {
 
   revealElements.forEach((el) => revealObserver.observe(el));
 
-  // 5. Contact Form Client-Side Validation & Feedback
-  const contactForm = document.getElementById("contact-form");
-  const formFeedback = document.getElementById("form-feedback");
+  // 5. Contact Form Validation & Live Submission
+const contactForm = document.getElementById("contact-form");
+const formFeedback = document.getElementById("form-feedback");
 
-  if (contactForm && formFeedback) {
-    contactForm.addEventListener("submit", (e) => {
-      e.preventDefault();
+if (contactForm && formFeedback) {
+  contactForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-      const name = document.getElementById("name").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const message = document.getElementById("message").value.trim();
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const message = document.getElementById("message").value.trim();
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
 
-      if (!name || !email || !message) {
+    if (!name || !email || !message) {
+      formFeedback.style.color = "#f87171";
+      formFeedback.textContent = "Please fill in all fields before submitting.";
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      formFeedback.style.color = "#f87171";
+      formFeedback.textContent = "Please enter a valid email address.";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending...";
+    formFeedback.style.color = "#94a3b8";
+    formFeedback.textContent = "Sending your message...";
+
+    try {
+      const formData = new FormData(contactForm);
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formData,
+      });
+      const result = await response.json();
+
+      if (result.success) {
+        formFeedback.style.color = "#34d399";
+        formFeedback.textContent = `Thank you, ${name}! Your message has been sent.`;
+        contactForm.reset();
+      } else {
         formFeedback.style.color = "#f87171";
-        formFeedback.textContent = "Please fill in all fields before submitting.";
-        return;
+        formFeedback.textContent = "Could not send message. Please try again.";
       }
-
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(email)) {
-        formFeedback.style.color = "#f87171";
-        formFeedback.textContent = "Please enter a valid email address.";
-        return;
-      }
-
-      formFeedback.style.color = "#34d399";
-      formFeedback.textContent = `Thank you, ${name}! Your message has been recorded.`;
-      contactForm.reset();
-    });
-  }
-});
+    } catch (error) {
+      formFeedback.style.color = "#f87171";
+      formFeedback.textContent = "Network error. Please try again later.";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send Message";
+    }
+  });
+}
